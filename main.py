@@ -163,6 +163,21 @@ def _cate_cn(cate, default="默认"):
 # ===========================================
 # P3 路由
 # ===========================================
+
+@sdk.router.app.exception_handler(JSONDecodeError)
+async def on_json_error(request, exc: JSONDecodeError):
+    logger.error(f"非法Json {request.method} {request.url.path}", exc_info=exc)
+    return {"msg": "非法Json", "data": {"error": str(exc)}}, 400
+
+@sdk.router.app.exception_handler(ShowError)
+async def on_show_error(request, exc: ShowError):
+    return {"msg": exc.msg, "data": {}}, exc.code
+
+@sdk.router.app.exception_handler(Exception)
+async def on_any(request, exc: Exception):
+    logger.error(f"未捕获异常 {request.method} {request.url.path}", exc_info=exc)
+    return JSONResponse({"msg": "错误", "data": {"Exception": str(exc)}}, status_code=500)
+
 v1 = sdk.router.group("v1", prefix="/blacklist")
 
 def auth(request: HttpRequest) -> str:
@@ -181,17 +196,6 @@ def _is_admin(gid):
         return gid==ADMIN
     else:
         return gid in ADMIN
-
-@sdk.router.middleware("/v1/blacklist/*")
-async def handle_error(request:HttpRequest):
-    try:
-        return request
-    except ShowError as e:
-        return {"msg": e.msg, "data": {}}, e.code
-    except JSONDecodeError as e:
-        return {"msg": "非法Json", "data": {"error": str(e)}}, 400
-    except Exception:
-        return {"msg": "错误", "data": {"Exception": str(e)}}, 500
 
     
 # =============== Add ===============
