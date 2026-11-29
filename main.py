@@ -458,7 +458,7 @@ async def cleanup_list():
         for cate in list(USER.get(uid, {}).keys())
     ]
     if pairs:
-        sdk.storage.delete_multi([f"{uid}.{cate}" for uid, cate in pairs])
+        sdk.storage.delete_multi([f"b:{uid}.{cate}" for uid, cate in pairs])
         for uid, cate in pairs:
             _dlt_user(uid, cate)
 
