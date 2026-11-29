@@ -106,7 +106,7 @@ def _dlt_user(uid, cate):
 async def do_add(uid, reason, operator, cate="default"):
     ret = await To.getUserInfo(uid)
     if not ret.get("data", {}).get("user", {}).get("userId"):
-        ShowError("请检查uid，该用户不存在")
+        raise ShowError("请检查uid，该用户不存在")
 
     record = {
         "user_id": str(uid),
